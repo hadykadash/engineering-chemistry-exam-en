@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Engineering Chemistry Interactive Exam - Kafrelsheikh University</title>
+<style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --correct: #22c55e;
+      --correct-bg: rgba(34, 197, 94, 0.14);
+      --wrong: #ef4444;
+      --wrong-bg: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --border: #334155;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 20px 14px 60px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .stat span {
+      color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      color: var(--accent);
+      border-left: 4px solid var(--accent);
+      padding-left: 12px;
+      margin: 28px 0 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .q-text {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .option:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .option input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+
+    .option.correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+    }
+
+    .option.wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+    }
+
+    .tf-options {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tf-options .option {
+      flex: 1;
+      min-width: 120px;
+      justify-content: center;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: var(--correct-bg);
+      color: #86efac;
+      border: 1px solid var(--correct);
+    }
+
+    .feedback.err {
+      background: var(--wrong-bg);
+      color: #fca5a5;
+      border: 1px solid var(--wrong);
+    }
+
+    .feedback.note {
+      background: var(--warn-bg);
+      color: #fcd34d;
+      border: 1px solid var(--warn);
+    }
+
+    .solution-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .solution-box.open {
+      display: block;
+    }
+
+    .solution-box ul {
+      padding-left: 20px;
+      margin-top: 6px;
+    }
+
+    .math {
+      direction: ltr;
+      display: inline-block;
+      font-family: "Courier New", monospace;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #bae6fd;
+    }
+
+    .result-banner {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: var(--radius);
+      text-align: center;
+      background: var(--card);
+      border: 2px solid var(--accent);
+    }
+
+    .result-banner.show {
+      display: block;
+    }
+
+    .result-banner h2 {
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+  
+    /* Mobile-first polish */
+    html,body{overflow-x:hidden}
+    img{max-width:100%}
+    .option{min-height:52px;font-size:16px}
+    button{min-height:44px}
+    .math{word-break:break-word;overflow-wrap:anywhere;white-space:normal}
+    .solution-box,.card,.q-text{overflow-wrap:break-word}
+    @media (max-width:600px){
+      body{padding:12px 10px 48px}
+      header{padding:18px 14px}
+      header h1{font-size:1.3rem;line-height:1.5}
+      header p{font-size:.9rem}
+      .top-bar{top:6px;padding:10px 12px;gap:8px}
+      .stat{flex:1 1 42%;font-size:.9rem;white-space:nowrap}
+      .btn-row{flex:1 1 100%}
+      .btn-row button{flex:1;min-height:48px;font-size:1rem}
+      .section-title{font-size:1.1rem;margin:22px 0 12px}
+      .card{padding:14px 12px}
+      .q-header{flex-direction:column;gap:6px}
+      .q-text{font-size:1.02rem;line-height:1.8}
+      .badge{align-self:flex-start}
+      .option{padding:13px 12px}
+      .tf-options .option{min-width:0}
+      .solution-box{font-size:1rem;padding:12px}
+      .solution-box ul{padding-left:18px}
+      .result-banner{padding:16px 12px}
+    }
+  
+    html,body{overflow-x:hidden}
+    .option{min-height:52px;font-size:16px}
+    button{min-height:44px}
+    .math{word-break:break-word;overflow-wrap:anywhere}
+    table.rank{width:100%;border-collapse:collapse;font-size:.95rem}
+    table.rank th,table.rank td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+    table.rank th{color:var(--accent)}
+    @media (max-width:600px){table.rank{font-size:.85rem}table.rank th,table.rank td{padding:6px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Kafrelsheikh University - Faculty of Engineering</h1>
+<p>Engineering Chemistry | Most Repeated Questions Exam (2022 - 2026) | Time: 2 Hours | Total: 60 Marks</p>
+</header>
+<div class="top-bar">
+<div class="stat">Time left: <span id="timer">02:00:00</span></div>
+<div class="stat">Objective score: <span id="score">-- / 30</span></div>
+<div class="btn-row">
+<button class="btn-primary" onclick="gradeExam()">Grade exam</button>
+<button class="btn-secondary" onclick="resetExam()">Reset</button>
+</div>
+</div>
+<h2 class="section-title">Repetition Ranking — Most to Least (of 4 exams)</h2>
+<div class="card"><table class="rank"><tr><th>Rank</th><th>Topic / Question</th><th>Repeated</th><th>Years</th></tr><tr><td>1</td><td>Cement compounds calculation (C₃A setting / C₄AF seawater)</td><td>4 of 4</td><td>2022, 2024, 2025, 2026</td></tr><tr><td>1</td><td>Combustion calculation (methane / coal / gas fuel)</td><td>4 of 4</td><td>2022, 2024, 2025, 2026</td></tr><tr><td>3</td><td>Cathodic protection</td><td>3 of 4</td><td>2024, 2025, 2026</td></tr><tr><td>3</td><td>Cyclone and pollutants</td><td>3 of 4</td><td>2024, 2025, 2026</td></tr><tr><td>3</td><td>Dry vs wet cement process</td><td>3 of 4</td><td>2024, 2025, 2026</td></tr><tr><td>3</td><td>Dalton's law of partial pressures</td><td>3 of 4</td><td>2024, 2025, 2026</td></tr><tr><td>7</td><td>Sugar solution two-stage problem (12% → 58% → 40%)</td><td>2 of 4</td><td>2024, 2025</td></tr><tr><td>7</td><td>Cd/Ag galvanic cell and emf</td><td>2 of 4</td><td>2022, 2026</td></tr><tr><td>7</td><td>pH calculation</td><td>2 of 4</td><td>2025, 2026</td></tr><tr><td>7</td><td>Gas laws (oxygen / methane volume)</td><td>2 of 4</td><td>2022, 2026</td></tr><tr><td>11</td><td>Benzene/toluene distillation</td><td>1 of 4</td><td>2026</td></tr></table></div>
+<h2 class="section-title">Question One (20 Marks) - Choose the Correct Answer</h2>
+<div id="mcq-container"></div>
+<h2 class="section-title">Question Two (10 Marks) - True or False</h2>
+<div id="tf-container"></div>
+<h2 class="section-title">Question Three (30 Marks) - Calculations (6 marks each)</h2>
+<div id="calc-container"></div>
+<div class="result-banner" id="result-banner"><h2 id="result-title">Your result</h2><p id="result-desc"></p></div>
+</div>
+<script>
+const D={"mcq": [{"q": "1. In cement manufacturing, calcareous raw material is a source of:", "options": ["Silicon oxide", "Ferric oxide", "Magnesium oxide", "Calcium oxide"], "answer": 3, "note": "Correct answer: calcium oxide (CaO). Note: the original answer key in the file marks (a), which is wrong."}, {"q": "2. C\u2083A is the compound responsible for:", "options": ["Setting of cement", "Resistance to seawater", "Final strength", "Not among the answers"], "answer": 0, "note": "Correct answer: setting of cement. Note: the original answer key marks (b), which is wrong."}, {"q": "3. The wet process for cement manufacturing gives a product that is ______ than the dry process:", "options": ["More homogeneous", "Less homogeneous", "Equal", "Not among the answers"], "answer": 0, "note": "The wet process gives a more homogeneous product but consumes more energy."}, {"q": "4. A cyclone operates based on:", "options": ["Magnetic forces", "Electrical forces", "Electromagnetic forces", "Centrifugal forces"], "answer": 3, "note": "A cyclone works by centrifugal forces to remove coarse solid pollutants."}, {"q": "5. In oxygen concentration difference cells, the oxygen-rich region acts as:", "options": ["Anode", "Cathode", "Neutral electrode", "Central electrode"], "answer": 1, "note": "Reduction occurs in the oxygen-rich region, so it acts as the cathode."}, {"q": "6. The total pressure of a gas mixture equals the sum of the partial pressures according to:", "options": ["Boyle's law", "Dalton's law", "Charles's law", "Gay-Lussac's law"], "answer": 1, "note": "Dalton's law of partial pressures."}, {"q": "7. When the pH of a solution equals 1, it is a ______ acid:", "options": ["Strong", "Weak", "Neutral", "Not among the answers"], "answer": 0, "note": "Correct answer: strong acid. Note: the original answer key marks (d), which is wrong."}, {"q": "8. Combustion is a rapid ______ process of fuel using atmospheric oxygen:", "options": ["Reduction", "Oxidation", "Polymerization", "Not among the answers"], "answer": 1, "note": "Correct answer: oxidation. Note: the original answer key marks (a), which is wrong."}, {"q": "9. In a galvanic cell, there is a conversion of:", "options": ["Electrical energy to chemical energy", "Chemical energy to electrical energy", "Light energy to electrical energy", "All types of energy to electrical energy"], "answer": 1, "note": "A galvanic cell converts chemical energy into electrical energy."}, {"q": "10. Components in a distillation column are separated by:", "options": ["Density difference", "Viscosity difference", "Freezing point difference", "Boiling point difference"], "answer": 3, "note": "Distillation depends on boiling point differences."}], "tf": [{"q": "1. The oxide responsible for resistance to seawater is silicon oxide.", "badge": "Repeated 4/4", "answer": false, "note": "False \u2014 seawater resistance comes from the ferrite compound C\u2084AF."}, {"q": "2. Cathodic protection is making the metal to be protected the anode in any galvanic cell that may form.", "badge": "Repeated 3/4", "answer": false, "note": "False \u2014 the protected metal is made the cathode."}, {"q": "3. The dry process for cement manufacturing consumes less energy than the wet process.", "badge": "Repeated 3/4", "answer": true, "note": "True."}, {"q": "4. A cyclone is used to remove liquid pollutants.", "badge": "Repeated 3/4", "answer": false, "note": "False \u2014 a cyclone removes coarse solid pollutants."}, {"q": "5. The drying zone in cement manufacturing is to remove moisture water.", "badge": "Repeated 3/4", "answer": true, "note": "True (the calcination zone removes CO\u2082 from CaCO\u2083)."}, {"q": "6. In electrolytic cells, electrical energy is converted into chemical energy.", "badge": "Repeated 2/4", "answer": true, "note": "True."}, {"q": "7. The electrode at which reduction occurs is called the anode.", "badge": "Repeated 2/4", "answer": false, "note": "False \u2014 reduction occurs at the cathode."}, {"q": "8. At STP, 1 mole of any gas occupies 22.4 L at 1 atm and 273 K.", "badge": "Repeated 2/4", "answer": true, "note": "True."}, {"q": "9. For a 0.1 M HCl solution, the pH equals 8.", "badge": "Repeated 2/4", "answer": false, "note": "False \u2014 pH = 1."}, {"q": "10. Distillation is considered a chemical reaction.", "badge": "Repeated 1/4", "answer": false, "note": "False \u2014 distillation is a physical process."}], "calc": [{"title": "1. Cement compounds (Bogue equations)", "badge": "Repeated 4/4", "text": "Given the chemical composition (weight %) of a cement sample: CaO = 64.74%, SiO\u2082 = 23.44%, Al\u2082O\u2083 = 4.74%, Fe\u2082O\u2083 = 3.11%, MgO = 0.79%, SO\u2083 = 3.37%, Loss = 0.81%. Calculate the weight percentage of: (a) the compound responsible for the setting of cement, (b) the compound responsible for cement resistance to seawater. (CaO = 56, Fe\u2082O\u2083 = 160, Al\u2082O\u2083 = 102)", "solution": "<ul><li>(a) Setting compound: <span class='math'>C\u2083A = 2.65(Al\u2082O\u2083) - 1.69(Fe\u2082O\u2083) = 2.65(4.74) - 1.69(3.11) = 7.30%</span></li><li>(b) Seawater-resistance compound: <span class='math'>C\u2084AF = 3.04(Fe\u2082O\u2083) = 3.04(3.11) = 9.45%</span></li></ul>"}, {"title": "2. Methane combustion", "badge": "Repeated 4/4", "text": "100 moles of methane fuel (CH\u2084) are burned using the theoretical amount of air. Actual combustion of the fuel is 70%. Calculate the total weight of the combustion products. (C = 12, H = 1, O = 16, N = 14)", "solution": "<p><span class='math'>CH\u2084 + 2O\u2082 \u2192 CO\u2082 + 2H\u2082O</span></p><ul><li>Theoretical O\u2082 = 200 mol; air = 200/0.21 = 952.4 mol (N\u2082 = 752.4 mol)</li><li>Only 70 mol CH\u2084 burn: CO\u2082 70 mol (3080 g), H\u2082O 140 mol (2520 g), leftover O\u2082 60 mol (1920 g), N\u2082 752.4 mol (21,067 g), unburned CH\u2084 30 mol (480 g)</li><li><strong>Total = 29,067 g \u2248 29.1 kg</strong></li></ul>"}, {"title": "3. Sugar solution (two stages)", "badge": "Repeated 2/4", "text": "In an industrial process, a 40% sugar solution is prepared from a 12% solution in two stages: first the 12% solution is concentrated to 58% in an evaporator, then the 58% solution is diluted with pure water to 40%. To produce 100 kg of 40% solution, calculate: (a) the amount of 12% solution entering the evaporator and the water entering the mixer, (b) the water evaporated in stage 1.", "solution": "<ul><li>100 kg of 40% contains 40 kg sugar</li><li>Stage 2: 58% solution needed = 40/0.58 = 68.97 kg; water added = 31.03 kg</li><li>Stage 1: 12% feed = 40/0.12 = 333.3 kg; water evaporated = 264.4 kg</li></ul>"}, {"title": "4. Galvanic cell (Cd/Ag)", "badge": "Repeated 2/4", "text": "For the galvanic cell Cd / Cd\u00b2\u207a (0.01 M) // Ag\u207a (0.01 M) / Ag: (a) draw a schematic diagram of the cell, (b) write the overall cell reaction, (c) calculate the emf, given (E\u00b0)ox Cd/Cd\u00b2\u207a = 0.4 V and (E\u00b0)ox Ag/Ag\u207a = -0.8 V.", "solution": "<ul><li>Anode (oxidation): <span class='math'>Cd \u2192 Cd\u00b2\u207a + 2e\u207b</span></li><li>Cathode (reduction): <span class='math'>2Ag\u207a + 2e\u207b \u2192 2Ag</span></li><li>Overall: <span class='math'>Cd + 2Ag\u207a \u2192 Cd\u00b2\u207a + 2Ag</span></li><li><span class='math'>E\u00b0cell = 1.2 V; E = 1.2 - (0.059/2) log(0.01/0.0001) = 1.14 V</span></li></ul>"}, {"title": "5. pH and gas volume", "badge": "Repeated 2/4", "text": "Calculate the pH of distilled water (H\u2082O) and of sulfuric acid (H\u2082SO\u2084) with concentration 0.1 M. Also calculate the volume occupied by 15 g of oxygen at 500 mmHg and 20 \u00b0C. (O = 16, R = 0.082 atm\u00b7L/(mol\u00b7K))", "solution": "<ul><li>Distilled water: pH = 7</li><li>H\u2082SO\u2084 0.1 M: [H\u207a] = 0.2 M, pH = -log(0.2) = 0.70</li><li>Oxygen: n = 0.469 mol, P = 0.658 atm, T = 293 K, V = nRT/P = 17.1 L</li></ul>"}]};
+const mcqQuestions=D.mcq, tfQuestions=D.tf, calcQuestions=D.calc;
+function render(){
+ document.getElementById("mcq-container").innerHTML=mcqQuestions.map((item,i)=>`
+  <div class="card"><div class="q-header"><div class="q-text">${item.q}</div><span class="badge">2 marks</span></div>
+  <div class="options">${item.options.map((opt,j)=>`<label class="option" id="mcq-${i}-opt-${j}"><input type="radio" name="mcq-${i}" value="${j}"><span>${"abcd"[j]}) ${opt}</span></label>`).join("")}</div>
+  <div class="feedback" id="mcq-fb-${i}"></div></div>`).join("");
+ document.getElementById("tf-container").innerHTML=tfQuestions.map((item,i)=>`
+  <div class="card"><div class="q-header"><div class="q-text">${item.q}</div><span class="badge">${item.badge}</span></div>
+  <div class="tf-options">
+  <label class="option" id="tf-${i}-opt-true"><input type="radio" name="tf-${i}" value="true"><span>True (✓)</span></label>
+  <label class="option" id="tf-${i}-opt-false"><input type="radio" name="tf-${i}" value="false"><span>False (✗)</span></label></div>
+  <div class="feedback" id="tf-fb-${i}"></div></div>`).join("");
+ document.getElementById("calc-container").innerHTML=calcQuestions.map((item,i)=>`
+  <div class="card"><div class="q-header"><div class="q-text">${item.title}</div><span class="badge">${item.badge}</span></div>
+  <p style="margin-bottom:12px;color:#cbd5e1;">${item.text}</p>
+  <button class="btn-secondary" onclick="toggleSolution(${i})" id="sol-btn-${i}">Show model solution</button>
+  <div class="solution-box" id="sol-box-${i}">${item.solution}</div></div>`).join("");
+}
+function toggleSolution(i){const b=document.getElementById("sol-box-"+i),btn=document.getElementById("sol-btn-"+i);const o=b.classList.toggle("open");btn.textContent=o?"Hide model solution":"Show model solution";}
+function gradeExam(){let score=0;
+ mcqQuestions.forEach((item,i)=>{const sel=document.querySelector(`input[name="mcq-${i}"]:checked`),fb=document.getElementById("mcq-fb-"+i);
+  item.options.forEach((_,j)=>document.getElementById(`mcq-${i}-opt-${j}`).classList.remove("correct","wrong"));
+  document.getElementById(`mcq-${i}-opt-${item.answer}`).classList.add("correct");
+  if(sel){const v=parseInt(sel.value,10);if(v===item.answer){score+=2;fb.className="feedback show ok";fb.textContent="Correct! "+item.note;}else{document.getElementById(`mcq-${i}-opt-${v}`).classList.add("wrong");fb.className="feedback show err";fb.textContent="Wrong. "+item.note;}}
+  else{fb.className="feedback show note";fb.textContent="No answer selected. "+item.note;}});
+ tfQuestions.forEach((item,i)=>{const sel=document.querySelector(`input[name="tf-${i}"]:checked`),fb=document.getElementById("tf-fb-"+i);
+  ["true","false"].forEach(k=>document.getElementById(`tf-${i}-opt-${k}`).classList.remove("correct","wrong"));
+  document.getElementById(`tf-${i}-opt-${item.answer}`).classList.add("correct");
+  if(sel){const v=sel.value==="true";if(v===item.answer){score+=1;fb.className="feedback show ok";fb.textContent="Correct! "+item.note;}else{document.getElementById(`tf-${i}-opt-${v}`).classList.add("wrong");fb.className="feedback show err";fb.textContent="Wrong. "+item.note;}}
+  else{fb.className="feedback show note";fb.textContent="No answer selected. "+item.note;}});
+ document.getElementById("score").textContent=score+" / 30";
+ const banner=document.getElementById("result-banner");banner.classList.add("show");
+ document.getElementById("result-title").textContent="Objective score: "+score+" / 30";
+ document.getElementById("result-desc").textContent=score>=25?"Excellent! Review the calculations below to secure the 60.":score>=18?"Good. Review your mistakes and the calculations.":"Review the summaries again, starting with cement and combustion.";
+ banner.scrollIntoView({behavior:"smooth"});
+}
+function resetExam(){document.querySelectorAll('input[type="radio"]').forEach(e=>e.checked=false);
+ document.querySelectorAll(".option").forEach(e=>e.classList.remove("correct","wrong"));
+ document.querySelectorAll(".feedback").forEach(e=>e.className="feedback");
+ document.getElementById("score").textContent="-- / 30";
+ document.getElementById("result-banner").classList.remove("show");timeLeft=7200;window.scrollTo({top:0,behavior:"smooth"});}
+let timeLeft=7200;
+setInterval(()=>{if(timeLeft<=0)return;timeLeft--;
+ const h=String(Math.floor(timeLeft/3600)).padStart(2,"0"),m=String(Math.floor((timeLeft%3600)/60)).padStart(2,"0"),s=String(timeLeft%60).padStart(2,"0");
+ document.getElementById("timer").textContent=h+":"+m+":"+s;},1000);
+render();
+</script>
+</body>
+</html>
